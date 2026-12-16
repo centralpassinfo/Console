@@ -49,7 +49,10 @@ test(
         req.on('end', () => {
           const body = JSON.parse(raw);
           approvals.push(body);
-          for (const bundle of bundles) bundle.live = bundle.checksum === body.bundle.checksum;
+          // Each app and channel has its own live build, as on the venue.
+          for (const bundle of bundles) {
+            if (bundle.app_id === body.bundle.appId && bundle.channel === body.bundle.channel) bundle.live = bundle.checksum === body.bundle.checksum;
+          }
           send(200, { approved: true, version: body.bundle.version });
         });
         return undefined;
@@ -177,8 +180,15 @@ test(
     assert.deepEqual(approvals, [{ releaseCommit: COMMIT, bundle: { appId: 'au.test.staff', channel: 'production', version: '1.1.0', checksum: '2'.repeat(64) } }]);
     const rollback = await adaBrowser('POST', `/venues/${venue.id}/tablet/approve`, { bundleId: 1, checksum: '1'.repeat(64) });
     assert.equal(rollback.status, 200, 'Approving an older bundle rolls the tablets back.');
-    const audited = (await pool.query("SELECT detail FROM console_audit WHERE action='tablet.approved' ORDER BY id")).rows.map((row) => row.detail.rollback);
-    assert.deepEqual(audited, [false, true]);
+    // The counter POS is approved on its own; the tablet's live build stays.
+    bundles.push({ id: 3, app_id: 'au.com.centralpass.pos', channel: 'production', version: '1.0.1', checksum: '4'.repeat(64), size_bytes: 10, min_version_code: 1, notes: null, created_at: '2026-11-01T00:00:00Z', live: false, approved_at: null });
+    const till = await adaBrowser('POST', `/venues/${venue.id}/tablet/approve`, { bundleId: 3, checksum: '4'.repeat(64) });
+    assert.equal(till.status, 200);
+    assert.deepEqual(approvals.at(-1).bundle, { appId: 'au.com.centralpass.pos', channel: 'production', version: '1.0.1', checksum: '4'.repeat(64) });
+    const afterTill = (await adaBrowser('GET', `/venues/${venue.id}/tablet`)).body.bundles;
+    assert.deepEqual(afterTill.filter((bundle) => bundle.live).map((bundle) => bundle.appId).sort(), ['au.com.centralpass.pos', 'au.test.staff']);
+    const audited = (await pool.query("SELECT detail FROM console_audit WHERE action='tablet.approved' ORDER BY id")).rows.map((row) => [row.detail.appId, row.detail.rollback]);
+    assert.deepEqual(audited, [['au.test.staff', false], ['au.test.staff', true], ['au.com.centralpass.pos', false]]);
 
     // Operators: every change needs the acting operator's fresh code.
     const added = await adaBrowser('POST', '/operators', { name: 'Cleo', email: 'cleo@centralpass.test', password: 'cleo-password-long', confirmCode: '000000' });

@@ -52,7 +52,7 @@ function describe(action, detail) {
     return join(formatCurrencyCents(detail.amountCents), detail.invoiceNumber && `against ${detail.invoiceNumber}`, detail.method && humanise(detail.method), detail.resultingState && `now ${humanise(detail.resultingState).toLowerCase()}`);
   }
   if (action === 'billing.payment.removed') return join(formatCurrencyCents(detail.amountCents), detail.receivedOn && `received ${formatDate(detail.receivedOn)}`);
-  if (action === 'tablet.approved') return join(`Tablet app ${detail.version}`, detail.channel, detail.rollback && 'rollback', detail.checksum && `checksum ${detail.checksum.slice(0, 10)}…`);
+  if (action === 'tablet.approved') return join(`${detail.appId === 'au.com.centralpass.pos' ? 'Counter POS' : 'Tablet app'} ${detail.version}`, detail.channel, detail.rollback && 'rollback', detail.checksum && `checksum ${detail.checksum.slice(0, 10)}…`);
   if (action === 'release.automatic_policy.updated') return detail.enabled ? 'Automatic updates on' : 'Approval required';
   if (action.startsWith('release.target')) return join(detail.projectId && `project ${detail.projectId.slice(0, 8)}`, detail.services && Object.keys(detail.services).map(humanise).join(', '), detail.code && humanise(detail.code.toLowerCase()));
   if (action === 'release.source.connected') return detail.repository;

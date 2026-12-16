@@ -379,6 +379,9 @@ tbody tr:hover { background: #faf6f1; }
 .tablet-panel code, .tablet-bundle code { font-size: .92em; }
 .tablet-bundle { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .tablet-bundle:last-child { border-bottom: 0; }
+.tablet-app + .tablet-app { margin-top: 18px; }
+.tablet-app__title { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 0; font-size: .74rem; letter-spacing: .02em; }
+.tablet-app__title span { color: var(--text-muted); font-weight: 500; font-size: .63rem; overflow-wrap: anywhere; }
 .tablet-bundle h3 { font-size: .82rem; }
 .tablet-bundle__meta { margin-top: 8px; color: var(--text-muted); font-size: .63rem; line-height: 1.5; overflow-wrap: anywhere; }
 .service-metrics { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); }

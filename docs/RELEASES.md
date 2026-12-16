@@ -227,9 +227,11 @@ return an explicit Console approval error. The device update and download
 endpoints only serve the active bundle recorded in the approval table.
 
 **Normal path: approve a bundle on its own.** Upload the ZIP to a venue with
-`npm run publish:bundle -- --version 1.0.1` in `staff-dashboard` (uploads are
-always inactive now). Then open the venue in Console: **Tablet app updates**
-lists that venue's uploaded bundles with version, channel, size, checksum and
+`npm run publish:bundle -- --version 1.0.1` in `staff-dashboard`, or for the
+Windows counter POS (app ID `au.com.centralpass.pos`) with
+`npm run bundle -- --upload <venue API>` in `counter-pos` (uploads are always
+inactive now). Then open the venue in Console: **App updates** groups the
+uploads by app (staff tablet, counter POS) and lists that venue's uploaded bundles with version, channel, size, checksum and
 which one tablets are served. **Approve** sends the exact bundle ID and checksum;
 Console re-reads the venue's list, refuses a suspended venue or one with a
 platform update in flight, and approves against the backend commit the venue is
