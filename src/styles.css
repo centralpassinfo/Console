@@ -608,3 +608,9 @@ a.surface-link:hover { color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* Venue page: tills on the plan (TillLicencePanel). */
+.till-licence { display: flex; align-items: flex-end; gap: 14px; padding: 4px 22px 20px; }
+.till-licence label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.till-licence input { width: 110px; }
+.till-licence__use { padding-bottom: 10px; color: var(--muted, #6b6670); }

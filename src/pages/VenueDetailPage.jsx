@@ -6,6 +6,7 @@ import Modal from '../components/Modal.jsx';
 import ContractPanel from '../components/ContractPanel.jsx';
 import BillingPanel from '../components/BillingPanel.jsx';
 import TabletPanel from '../components/TabletPanel.jsx';
+import TillLicencePanel from '../components/TillLicencePanel.jsx';
 import { releaseLabel } from '../releaseLabel.mjs';
 import { StatusBadge } from '../components/Status.jsx';
 import { formatDateTime, formatNumber, humanise } from '../format.js';
@@ -125,6 +126,7 @@ export default function VenueDetailPage() {
         ) : <div className="unavailable-block"><Icon name="signal" /><h3>Feature data unavailable</h3><p>Restore the venue API connection to inspect or change entitlements.</p></div>}
       </section>
 
+      {featureState && venue.registryStatus !== 'offboarded' && featureState.features?.pos && <TillLicencePanel venueId={venue.id} />}
       {featureState && venue.registryStatus !== 'offboarded' && <TabletPanel venueId={venue.id} venueName={venue.name} />}
 
       <section className="detail-grid">

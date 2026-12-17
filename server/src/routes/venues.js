@@ -300,4 +300,52 @@ router.put(
   }
 );
 
+// GET/PUT /:id/pos-licence, how many counter tills the venue's plan includes.
+// The venue refuses to set up a till beyond it (backend lib/tillLicence.js).
+router.get('/:id/pos-licence', [param('id').isInt({ min: 1 }).toInt()], validateRequest, async (req, res, next) => {
+  try {
+    const venue = await findVenue(req.params.id);
+    if (!venue) return res.status(404).json({ error: 'Venue not found.' });
+    const result = await venueRequest({ apiUrl: venue.api_url, platformApiKey: decryptSecret(venue.platform_api_key), path: '/api/platform/pos-licence' });
+    return res.json(result.data);
+  } catch (error) {
+    if (error instanceof VenueApiError) {
+      // A venue on a release from before tills were counted.
+      if (error.status === 404) return res.json({ available: false });
+      return res.status(error.status && error.status < 500 ? 400 : 502).json({ error: error.message, code: error.code || null });
+    }
+    return next(error);
+  }
+});
+
+router.put(
+  '/:id/pos-licence',
+  requireCsrf,
+  [param('id').isInt({ min: 1 }).toInt(), body('tills').isInt({ min: 0, max: 50 }).toInt().withMessage('Tills must be 0 to 50.')],
+  validateRequest,
+  async (req, res, next) => {
+    let auditId = null;
+    try {
+      const venue = await findVenue(req.params.id);
+      if (!venue) return res.status(404).json({ error: 'Venue not found.' });
+      const actor = actorFrom(req);
+      auditId = await recordAudit({
+        venueId: venue.id, actor, action: 'venue.pos_licence.update', detail: { tills: req.body.tills, outcome: 'requested' },
+      });
+      const result = await venueRequest({
+        apiUrl: venue.api_url, platformApiKey: decryptSecret(venue.platform_api_key),
+        path: '/api/platform/pos-licence', method: 'PUT', body: { tills: req.body.tills, actor },
+      });
+      await completeAudit(auditId, { outcome: 'succeeded' });
+      return res.json(result.data);
+    } catch (error) {
+      if (auditId) await completeAudit(auditId, { outcome: 'failed', error: error.message }).catch(() => {});
+      if (error instanceof VenueApiError) {
+        return res.status(error.status && error.status < 500 ? 400 : 502).json({ error: error.message, code: error.code || null });
+      }
+      return next(error);
+    }
+  }
+);
+
 module.exports = router;
